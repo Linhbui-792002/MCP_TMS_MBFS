@@ -1,0 +1,59 @@
+---
+description: Turn 'tạo timesheet ...' messages into MCP JSON args
+alwaysApply: true
+---
+
+# Timesheet quick command (Vietnamese)
+
+When the user message indicates they want to create a timesheet entry (contains phrases like **"tạo timesheet"**, **"create timesheet"**, **"tms:"**):
+
+- You MUST call the MCP tool `timesheet_create` (from server `tms-mcp`) using the parsed arguments below.
+- After the tool call, respond with a short confirmation and the tool result (HTTP status / any error).
+
+Exception:
+- If the user explicitly asks for **"chỉ JSON"** / **"JSON thôi"**, then respond with ONLY the JSON arguments object (no tool call).
+
+## MCP tool arguments shape (always)
+
+```json
+{ "hours": 1, "title": "…", "content": "…" }
+```
+
+## Parsing rules
+
+- **hours**:
+  - If the user provides something like `1h`, `1 giờ`, `hours=1`, use that numeric value.
+  - If not provided, default to `1`.
+- **title**:
+  - A short, specific summary (ideally 3–10 words).
+- **content**:
+  - MUST follow this exact structure (3 lines), using `\n` newlines inside the JSON string:
+
+    - `Đầu vào: <cần làm gì>`
+    - `Đầu ra: <đã làm gì>`
+    - `Tiến độ: <N>%`
+
+  - If the user provides only one sentence, infer:
+    - **Đầu vào**: what needs to be done (from the request/bug/task)
+    - **Đầu ra**: what was done (the action taken)
+  - **Tiến độ**:
+    - If user says progress like `50%`, use it.
+    - Otherwise default to `100%`.
+- Do not include `date` unless the user explicitly specifies a date.
+
+## Examples
+
+User: `tạo timesheet 1h fix bug permission: chuyển endpoint organizing sang configuring`
+
+Assistant:
+
+- Call `timesheet_create` with arguments:
+
+```json
+{
+  "hours": 1,
+  "title": "Fix bug permission",
+  "content": "Đầu vào: Fix bug permission, chuyển endpoint organizing sang configuring.\nĐầu ra: Đã hotfix và cập nhật endpoint organizing sang configuring.\nTiến độ: 100%"
+}
+```
+

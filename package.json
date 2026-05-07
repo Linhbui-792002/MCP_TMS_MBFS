@@ -1,0 +1,20 @@
+{
+  "name": "tms-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server to automate TMS timesheet create via HTTP form posts",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.0",
+    "dotenv": "^16.6.1",
+    "set-cookie-parser": "^2.7.1"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
+
